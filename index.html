@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pakar AI - Rekomendasi Jurusan Kuliah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+    }
+    .result-card {
+      animation: slideIn 0.5s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="p-6 bg-gray-900 border-b border-gray-700 text-center">
+    <h1 class="text-2xl font-bold text-indigo-400">🤖 Sistem Pakar AI - Rekomendasi Jurusan Kuliah</h1>
+    <p class="text-gray-400">Masukkan minat dan bakatmu, biar AI kasih rekomendasi jurusan 🎓</p>
+  </header>
+
+  <!-- Form -->
+  <section class="p-6 max-w-2xl mx-auto">
+    <form id="expertForm" class="space-y-4 bg-gray-900 border border-gray-700 p-6 rounded-xl">
+      <input id="name" type="text" placeholder="Nama" required class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+      <select id="subject" required class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+        <option value="">-- Mata Pelajaran Favorit --</option>
+        <option value="matematika">Matematika</option>
+        <option value="fisika">Fisika</option>
+        <option value="kimia">Kimia</option>
+        <option value="biologi">Biologi</option>
+        <option value="bahasa">Bahasa</option>
+        <option value="sejarah">Sejarah</option>
+        <option value="ekonomi">Ekonomi</option>
+        <option value="seni">Seni</option>
+      </select>
+
+      <select id="activity" required class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+        <option value="">-- Aktivitas Favorit --</option>
+        <option value="coding">Coding</option>
+        <option value="design">Desain</option>
+        <option value="writing">Menulis</option>
+        <option value="research">Riset</option>
+        <option value="business">Bisnis</option>
+        <option value="helping">Membantu Orang</option>
+        <option value="creating">Kreatif</option>
+        <option value="analyzing">Analisis</option>
+      </select>
+
+      <select id="personality" required class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+        <option value="">-- Kepribadian --</option>
+        <option value="analytical">Analitis</option>
+        <option value="creative">Kreatif</option>
+        <option value="social">Sosial</option>
+        <option value="practical">Praktis</option>
+      </select>
+
+      <button type="submit" class="w-full py-2 bg-indigo-500 rounded-lg font-semibold hover:bg-indigo-600 transition">Dapatkan Rekomendasi</button>
+      <button type="button" onclick="resetForm()" class="w-full py-2 bg-gray-700 rounded-lg font-semibold hover:bg-gray-600 transition">Reset</button>
+    </form>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="hidden p-6 max-w-4xl mx-auto">
+    <h2 class="text-xl font-bold mb-4 text-indigo-400">Hasil Rekomendasi AI 🎯</h2>
+    <div id="resultCards" class="grid md:grid-cols-2 gap-6"></div>
+  </section>
+
+  <script>
+    // Basis Pengetahuan (aturan IF-THEN)
+    const knowledgeBase = [
+      {
+        rule: "Jika suka Matematika + Coding + Analitis → maka jurusan Teknik Informatika",
+        conditions: { subject: "matematika", activity: "coding", personality: "analytical" },
+        result: { major: "Teknik Informatika", reason: "Karena kamu suka logika, coding, dan berpikir analitis." }
+      },
+      {
+        rule: "Jika suka Seni + Desain + Kreatif → maka jurusan Desain Komunikasi Visual",
+        conditions: { subject: "seni", activity: "design", personality: "creative" },
+        result: { major: "Desain Komunikasi Visual", reason: "Karena kamu kreatif dan suka desain visual." }
+      },
+      {
+        rule: "Jika suka Biologi + Membantu Orang + Sosial → maka jurusan Kedokteran",
+        conditions: { subject: "biologi", activity: "helping", personality: "social" },
+        result: { major: "Kedokteran", reason: "Karena kamu peduli pada orang lain dan tertarik biologi." }
+      },
+      {
+        rule: "Jika suka Ekonomi + Bisnis + Praktis → maka jurusan Manajemen",
+        conditions: { subject: "ekonomi", activity: "business", personality: "practical" },
+        result: { major: "Manajemen", reason: "Karena kamu suka bisnis, ekonomi, dan berpikir realistis." }
+      }
+    ];
+
+    // Mesin Inferensi
+    function inferMajor(input) {
+      let recommendations = [];
+
+      knowledgeBase.forEach(rule => {
+        let match = true;
+        for (let key in rule.conditions) {
+          if (input[key] !== rule.conditions[key]) {
+            match = false;
+            break;
+          }
+        }
+        if (match) {
+          recommendations.push(rule.result);
+        }
+      });
+
+      if (recommendations.length === 0) {
+        recommendations.push({
+          major: "Belum ada rekomendasi spesifik 😅",
+          reason: "Coba kombinasi minat dan bakat lain untuk hasil yang lebih akurat."
+        });
+      }
+
+      return recommendations;
+    }
+
+    // Event submit form
+    document.getElementById('expertForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const input = {
+        subject: document.getElementById('subject').value,
+        activity: document.getElementById('activity').value,
+        personality: document.getElementById('personality').value
+      };
+
+      const results = inferMajor(input);
+      displayResults(results, document.getElementById('name').value);
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Tampilkan hasil
+    function displayResults(recommendations, name) {
+      const resultsSection = document.getElementById('results');
+      const resultCards = document.getElementById('resultCards');
+
+      resultsSection.classList.remove('hidden');
+      resultCards.innerHTML = '';
+
+      recommendations.forEach(rec => {
+        const card = document.createElement('div');
+        card.className = 'result-card bg-gray-900 border border-gray-700 rounded-xl p-6';
+        card.innerHTML = `
+          <h3 class="text-xl font-bold mb-2 text-indigo-300">${rec.major}</h3>
+          <p class="text-gray-400 mb-2">${rec.reason}</p>
+          <p class="text-sm text-gray-500">Direkomendasikan untuk: ${name}</p>
+        `;
+        resultCards.appendChild(card);
+      });
+    }
+
+    // Reset
+    function resetForm() {
+      document.getElementById('expertForm').reset();
+      document.getElementById('results').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
